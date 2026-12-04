@@ -35,6 +35,7 @@ needs care_fe's `loginProviders` and `publicRoutes` manifest fields
 | `SSO_DEPARTMENT_SYNC` | `True` | Sync department memberships at every sign-in |
 | `SSO_ROLE_MAP` | `{"doctor":"Doctor","nurse":"Nurse","staff":"Staff"}` | Client role → CARE role; earlier entries win |
 | `SSO_DEFAULT_ROLE` | `""` | Role for departments when no client role maps; empty means no membership |
+| `SSO_DESIGNATION_ROLE_MAP` | `{}` | CARE role → {`designation` claim → CARE role that replaces it}. AIIMS: `{"Doctor": {"Professor": "Faculty", …}}` for the four Professor grades, so faculty publish their own departments' forms (Faculty comes from `vg_care_qgov`). Needs vg_sso's `detail-profile` scope in `SSO_SCOPE` |
 
 ## Known limits
 

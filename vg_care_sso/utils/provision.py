@@ -15,14 +15,18 @@ from care.security.models import RoleModel
 from care.users.models import User
 from vg_care_sso.models import SSOIdentity
 from vg_care_sso.settings import plugin_settings
-from vg_care_sso.utils.oidc import department_ids, role_map
+from vg_care_sso.utils.oidc import department_ids, designation_role, role_map
 
 
-def care_role_for(client_roles: list[str]) -> RoleModel | None:
+def care_role_for(
+    client_roles: list[str], claims: dict | None = None
+) -> RoleModel | None:
     held = set(client_roles)
     for client_role, care_role in role_map().items():
         if client_role in held:
-            role = RoleModel.objects.filter(name=care_role).first()
+            # A designation may swap the role, e.g. a Doctor who is a Professor -> Faculty.
+            swapped = designation_role(care_role, claims or {})
+            role = RoleModel.objects.filter(name=swapped or care_role).first()
             if role:
                 return role
     if plugin_settings.SSO_DEFAULT_ROLE:

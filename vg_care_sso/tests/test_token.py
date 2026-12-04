@@ -142,6 +142,35 @@ class SSOTokenTests(CareAPITestBase):
         user = User.objects.get(username="dr_test")
         self.assertEqual(self.memberships(user), {(self.dept.id, self.doctor.id)})
 
+    @override_settings(
+        PLUGIN_CONFIGS={
+            "vg_care_sso": {
+                **CONFIG["vg_care_sso"],
+                "SSO_DESIGNATION_ROLE_MAP": '{"SSO Doctor": {"Professor": "SSO Faculty"}}',
+            }
+        }
+    )
+    def test_designation_swaps_the_role_for_mapped_roles_only(self):
+        faculty = RoleModel.objects.create(name="SSO Faculty")
+        r = self.client.post(
+            self.url, self.tokens(id={"designation": "Professor"}), format="json"
+        )
+        self.assertEqual(r.status_code, 200, r.content)
+        user = User.objects.get(username="dr_test")
+        self.assertEqual(self.memberships(user), {(self.dept.id, faculty.id)})
+        # Now a resident: the next sign-in brings back the Doctor role.
+        self.client.post(
+            self.url, self.tokens(id={"designation": "Senior Resident"}), format="json"
+        )
+        self.assertEqual(self.memberships(user), {(self.dept.id, self.doctor.id)})
+        # A nurse who is a Professor (of nursing) keeps the Nurse role.
+        self.client.post(
+            self.url,
+            self.tokens(roles=("nurse",), id={"designation": "Professor"}),
+            format="json",
+        )
+        self.assertEqual(self.memberships(user), {(self.dept.id, self.nurse.id)})
+
     def test_rejects_bad_tokens(self):
         cases = {
             "wrong issuer": self.tokens(id={"iss": "http://evil.test"}),

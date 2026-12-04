@@ -107,6 +107,19 @@ def client_roles(access_claims: dict, client_id: str) -> list[str]:
     )
 
 
+def designation_role(care_role: str, claims: dict) -> str | None:
+    """The CARE role that replaces `care_role` for the user's `designation` claim, if any."""
+    raw = plugin_settings.SSO_DESIGNATION_ROLE_MAP
+    mapping = json.loads(raw) if isinstance(raw, str) else raw
+    if not isinstance(mapping, dict):
+        msg = "SSO_DESIGNATION_ROLE_MAP must be a JSON object"
+        raise SSOConfigError(msg)
+    held = claims.get("designation") or []
+    held = [held] if isinstance(held, str) else held
+    by_designation = mapping.get(care_role) or {}
+    return next((by_designation[d] for d in held if d in by_designation), None)
+
+
 def department_ids(claims: dict) -> set[str]:
     """Every `attrs.dept_id` in `group_details`, at any depth.
 

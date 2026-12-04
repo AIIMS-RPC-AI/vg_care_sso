@@ -116,6 +116,11 @@ DEFAULTS = {
     "SSO_ROLE_MAP": '{"doctor": "Doctor", "nurse": "Nurse", "staff": "Staff"}',
     # CARE role used for department membership when no client role maps. "" = no membership.
     "SSO_DEFAULT_ROLE": "",
+    # JSON object: CARE role -> {`designation` claim -> CARE role that replaces it}. For
+    # example {"Doctor": {"Professor": "Faculty"}}: a doctor whose designation is Professor
+    # gets the Faculty role (a Doctor who also publishes their departments' forms). The claim
+    # comes from vg_sso's `detail-profile` scope: add that scope to SSO_SCOPE.
+    "SSO_DESIGNATION_ROLE_MAP": "{}",
     # Seconds of clock skew allowed when checking token times.
     "SSO_LEEWAY": 30,
 }

@@ -56,7 +56,7 @@ class SSOTokenView(APIView):
         claims = {**access_claims, **id_claims}
         if not claims.get("group_details"):
             claims["group_details"] = access_claims.get("group_details")
-        role = care_role_for(client_roles(access_claims, verifier.client_id))
+        role = care_role_for(client_roles(access_claims, verifier.client_id), claims)
 
         user = get_or_create_user(verifier.issuer, claims, role)
         if plugin_settings.SSO_DEPARTMENT_SYNC:
